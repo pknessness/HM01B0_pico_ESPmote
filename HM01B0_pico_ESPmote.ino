@@ -17,13 +17,13 @@ void setup()
   config.pclk_gpio = 14;
   config.mclk_gpio = 3;
   config.bus_4bit = false;
-  config.flip_vertical = true;
-  config.flip_horizontal = true;
+  config.flip_vertical = false;
+  config.flip_horizontal = false;
 
   Camera.begin(config);
 
   // start streaming at 25Hz, full resolution
-  Camera.start_streaming(25, false, false);
+  Camera.start_streaming(25, false, true);
 
   // immediately start the capture of the first frame
   Camera.start_capture(buffer[0]);
@@ -40,11 +40,37 @@ void loop()
   // wait for the frame transfer to finish
   Camera.wait_for_frame();
 
+  Serial.println("");
+
   // do processing here that requires the frame to not be overwritten
   int total = 0;
-  for (int y = 0; y < 324; y += 4){
+  for (int y = 0; y < 244; y += 4){ //324 when full frame
     for (int x = 0; x < 324; x += 4){
-      total += buffer[y][x];
+      uint8_t lum = buffer[y][x];
+      total += lum;
+      if((y % 8) == 0 && (x % 8) == 0){
+        if(lum == 0){
+          Serial.print("  ");
+        }else if(lum < 0x20){
+          Serial.print(".`");
+        }else if(lum < 0x40){
+          Serial.print("::");
+        }else if(lum < 0x80){
+          Serial.print("++");
+        }else if(lum < 0xa0){
+          Serial.print("i!");
+        }else if(lum < 0xc0){
+          Serial.print("ll");
+        }else if(lum < 0xe0){
+          Serial.print("wm");
+        }else{
+          Serial.print("WM");
+        }
+      }
+    }
+    if(y % 8 == 0){
+    Serial.println("");
+
     }
   }
   // as soon as the frame buffer is not required, start a new capture
