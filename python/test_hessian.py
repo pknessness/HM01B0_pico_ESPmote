@@ -11,7 +11,7 @@ def grayConversion(image):
     return gray_img
 
 # Create a 5x5 NumPy array to represent a 2D image filled with zeros
-square = grayConversion(np.asarray(Image.open('../testimages/image4_scaled.jpg')))
+square = grayConversion(np.asarray(Image.open('../testimages/image5.jpg')))
 print(repr(square))
 
 fig, ax = plt.subplots(nrows=2, ncols=2)
