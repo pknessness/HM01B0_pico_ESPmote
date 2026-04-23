@@ -47,7 +47,8 @@ for xp in range(0,81):
 
 # diff = square - result
 circles = square
-ax[1,1].imshow(circles)
+# ax[1,1].imshow(circles)
+R = np.stack((square,square, square), axis=2)
 
 locations = []
 for x in range(81):
@@ -85,6 +86,29 @@ else:
         top4[i] = locations[index]
         index4[i] = index
 
+mass_radius = 20
+
+for top in top4:
+    startx = max(0,top[0] - mass_radius)
+    endx = min(323,top[0] + mass_radius)
+    starty = max(0,top[1] - mass_radius)
+    endy = min(243,top[1] + mass_radius)
+    mass = 0
+    moment_mass_x = 0
+    moment_mass_y = 0
+    for i in range(startx,endx):
+        for j in range(starty,endy):
+            # print(mass, moment_mass_x, moment_mass_y)
+            mass += int(square[j, i])
+            moment_mass_y += (int(square[j, i]) * (j - top[1]))
+            moment_mass_x += (int(square[j, i]) * (i - top[0]))
+
+    print(moment_mass_x/mass,moment_mass_y/mass)
+    R[int(top[1] + moment_mass_y/mass), int(top[0] + moment_mass_x/mass)] = [255,0,0]
+
+
+
+
 print(top4)
 # Print the Hessian matrix components
 # print("Hessian Matrix Elements:")
@@ -107,7 +131,7 @@ ax[0,0].imshow(square)
 
 ax[0,1].imshow(result)
 ax[1,0].imshow(diff)
-
+ax[1,1].imshow(R)
 
 plt.show()
 
