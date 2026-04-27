@@ -23,6 +23,7 @@ fig, ax = plt.subplots(nrows=2, ncols=2)
 Hrr, Hrc, Hcc = hessian_matrix(square, sigma=0.1, order='rc', use_gaussian_derivatives=False)
 
 square_radius = 5
+locations = []
 
 #image dilation
 result = np.empty((61,81),dtype=np.uint8)
@@ -44,27 +45,25 @@ for xp in range(0,81):
                 loc = max(loc,square[j*4, i*4])
         result[yp, xp] = loc
         diff[yp, xp] = square[y,x] - loc
+        if(diff[yp, xp] == 0 and square[y,x] > 64):
+            if(len(locations) == 0):
+                locations.append([x, y])
+            else:
+                do = True
+
+                for loc in locations:
+                    # print(loc, x*4, y*4)
+                    if(abs(loc[0] - x) < 20 and abs(loc[1] - y) < 20):
+                        do = False
+                if(do):
+                    locations.append([x, y])
 
 # diff = square - result
 circles = square
 # ax[1,1].imshow(circles)
 R = np.stack((square,square, square), axis=2)
 
-locations = []
-for x in range(81):
-    for y in range(61):
-        if(diff[y, x] == 0 and square[y*4,x*4] > 64):
-            if(len(locations) == 0):
-                locations.append([x*4, y*4])
-            else:
-                do = True
 
-                for loc in locations:
-                    # print(loc, x*4, y*4)
-                    if(abs(loc[0] - x*4) < 20 and abs(loc[1] - y*4) < 20):
-                        do = False
-                if(do):
-                    locations.append([x*4, y*4])
 
 
 print(locations)
